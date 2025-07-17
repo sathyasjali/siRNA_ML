@@ -226,11 +226,14 @@ class PreProcessor:
 
         return df
 
-    def encoder(self, df, method='label'):
+    def encoder(self, df, method='label', primes=False):
         df_copy = df.copy()
         
         # Get only base position columns P1 to P21
         position_cols = [f'P{i+1}' for i in range(21)]
+
+        if primes == True:
+            position_cols = position_cols + ['three_prime_seq']
 
         if method == 'label':
             le = LabelEncoder()
