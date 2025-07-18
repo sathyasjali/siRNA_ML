@@ -37,6 +37,44 @@ class FeaturesExtractor:
         self.toxic_motifs = ['UCU', 'UCCG', 'GUGG']
         self.efficacy_motifs = ['AAU', 'AUU', 'UUA', 'AUA']
 
+    def generate_feature_categories(self, df):
+        """Automatically assigns feature columns to one of four predefined categories:
+        Composition, Motifs and Regulatory Elements, Thermodynamic Stability, Structural Complexity.
+        Returns a dictionary of categorized features.
+        """
+        all_features = set(df.columns.to_list())
+
+        motif_features = {
+            'five_prime_AU', 'five_prime_GC',
+            'Palindrome_7mer',
+            'Motif_UCU', 'Motif_UCCG', 'Motif_GUGG',
+            'Motif_AAU', 'Motif_AUU', 'Motif_UUA', 'Motif_AUA'
+        }
+
+        thermo_features = {
+            'Global_ΔG', 'Global_Tm', 'duplex_dG', 'stacking_energy'
+        }
+
+        structure_features = {
+            'RNAfold_MFE', 'RNAfold_bp', 'RNAfold_loops',
+            'MFE_per_nt', 'Shannon_entropy'
+        }
+
+        label_feature = {'Label'}
+
+        non_composition = motif_features | thermo_features | structure_features | label_feature
+        composition_features = sorted(all_features - non_composition)
+
+        feature_categories = {
+            "C": sorted(composition_features), #Composition
+            "M": sorted(motif_features), #Motifs and Regulatory Elements
+            "T": sorted(thermo_features), #Thermodynamic Stability
+            "S": sorted(structure_features) #Structural Complexity
+        }
+
+        return feature_categories
+
+
     def shannon_entropy(self, seq):
         freq = Counter(seq)
         probs = [v / len(seq) for v in freq.values()]
@@ -92,6 +130,7 @@ class FeaturesExtractor:
 
     def extract(self, threshold=None):
         sequences = [s for s in SeqIO.parse(self.fasta_file, "fasta")]
+        print(len(sequences))
         scores = []
         for seq in sequences:
             score = float(seq.id[5:])
