@@ -1,0 +1,60 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+*.egg-info/
+dist/
+build/
+
+# Jupyter Notebook
+.ipynb_checkpoints
+*.ipynb
+
+# Data files
+*.csv
+*.xlsx
+*.xls
+
+# Output directories
+outputs/
+results/
+figures/
+tables/
+
+# Nextflow
+work/
+.nextflow/
+.nextflow.log*
+*.trace
+*.timeline
+*.report
+
+# R
+.Rhistory
+.RData
+.Rproj.user
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Conda
+.conda/
+
+# Temporary files
+*.tmp
+*.bak
+*.log
+Paper/paper.pdf

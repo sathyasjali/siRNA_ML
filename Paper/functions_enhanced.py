@@ -1,7 +1,7 @@
 
 from Bio.Seq import Seq
 from Bio import SeqIO
-from Bio.SeqUtils import GC
+from Bio.SeqUtils import gc_fraction as GC
 from seqfold import dg, Struct
 from Bio.SeqUtils import MeltingTemp as mt
 import pandas as pd
@@ -18,7 +18,7 @@ import math
 from collections import Counter
 from Bio.Seq import Seq
 from Bio import SeqIO
-from Bio.SeqUtils import GC, MeltingTemp as mt
+from Bio.SeqUtils import gc_fraction as GC, MeltingTemp as mt
 from seqfold import dg
 import RNA
 import pandas as pd
