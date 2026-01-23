@@ -25,5 +25,12 @@ This repository contains the complete analysis pipeline for siRNA efficacy predi
 
 1. Clone the repository:
 ```bash
-git clone <repository-url>
+git clone https://github.com/sathyasjali/siRNA_ML.git
 cd siRNA_ML
+
+# Run pipeline
+nextflow run pipeline/main.nf
+
+# View results
+ls outputs/figures/*.png
+ls outputs/tables/*.csv
