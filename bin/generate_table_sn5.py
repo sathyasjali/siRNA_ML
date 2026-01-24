@@ -120,6 +120,12 @@ def create_lr_table(csv_path, project_dir, threshold):
 def save_as_csv(df_05, df_07, output_path):
     """Save combined table as CSV"""
     df_combined = pd.concat([df_05, df_07], ignore_index=True)
+    # Round numeric columns to 4 decimal places
+    numeric_cols = ["Train_Accuracy", "Train_F1", "Train_ROC", "Test_Accuracy", "Test_F1", "Test_ROC", "Threshold"]
+    for col in numeric_cols:
+        if col in df_combined.columns:
+            df_combined[col] = df_combined[col].round(4)
+    
     df_combined.to_csv(output_path, index=False)
     print(f"Saved CSV: {output_path}")
 
