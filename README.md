@@ -68,7 +68,7 @@ Trained models are saved in `results/` directory:
 
 **Make predictions with the best performing model:**
 
-\`\`\`bash
+```bash
 conda activate sirna_analysis
 
 # Classification (predicts high/low efficiency)
@@ -82,7 +82,7 @@ python predict_with_saved_model.py \
   --model results/regression/regression_model_XGBoost.joblib \
   --data your_new_sirnas.csv \
   --output efficacy_scores.csv
-\`\`\`
+```
 
 ### Input Data Format
 
@@ -92,11 +92,11 @@ Your CSV file should contain siRNA information. The script will automatically:
 3. Generate predictions
 
 Minimal CSV example:
-\`\`\`csv
+```csv
 sirna_id,seq,Label
 siRNA_001,AUGCAUGCAUGCAUGCAUG,0.75
 siRNA_002,GCAUGCAUGCAUGCAUGCA,
-\`\`\`
+```
 
 The `Label` column is optional - include it only if you want to evaluate model performance.
 
@@ -113,9 +113,9 @@ The `Label` column is optional - include it only if you want to evaluate model p
 
 ### Options
 
-\`\`\`bash
+```bash
 python predict_with_saved_model.py --help
-\`\`\`
+```
 
 **Arguments:**
 - `--model`, `-m`: Path to trained model file (required)
@@ -126,7 +126,7 @@ python predict_with_saved_model.py --help
 
 If your data includes true labels, you'll get performance metrics:
 
-\`\`\`bash
+```bash
 python predict_with_saved_model.py \
   -m results/classification/classification_model_RandomForest.joblib \
   -d test_set.csv \
@@ -137,13 +137,13 @@ python predict_with_saved_model.py \
 #   Precision: 0.8612
 #   Recall:    0.8401
 #   F1-Score:  0.8505
-\`\`\`
+```
 
 ### Comparing Multiple Models
 
 Test different models to find the best for your data:
 
-\`\`\`bash
+```bash
 # Try Logistic Regression
 python predict_with_saved_model.py \
   -m results/classification/classification_model_LogisticRegression.joblib \
@@ -156,7 +156,7 @@ python predict_with_saved_model.py \
 
 # Compare the outputs
 diff predictions_lr.csv predictions_rf.csv
-\`\`\`
+```
 
 ### Troubleshooting
 
