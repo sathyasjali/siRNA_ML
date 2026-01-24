@@ -19,7 +19,6 @@ build/
 *.xls
 
 # Output directories
-results/
 
 # Nextflow
 work/

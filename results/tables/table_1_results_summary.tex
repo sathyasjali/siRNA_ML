@@ -1,0 +1,32 @@
+\begin{table}[h]
+\centering
+\caption{Results summary (test set performance). Models trained on different feature group combinations, sorted by $R$ Pearson coefficient. Best test $R^2$ and $R$ values are highlighted. C: Composition features; M: Motif and regulatory elements; T: Thermodynamic stability features; S: Structural complexity features.}
+\label{tab:1}
+\begin{tabular}{lllrrr}
+\hline
+Task & Model & Feature Set & MAE & $R^2$ & $R$ \\
+\hline
+Regression & SVR & C+M+S & 0.106 & \textbf{0.516} & \textbf{0.719} \\
+ & SVR & C+M+T+S & 0.106 & 0.515 & 0.719 \\
+ & SVR & C+M+T & 0.106 & 0.513 & 0.718 \\
+ & XGBoost & C & 0.110 & 0.473 & 0.689 \\
+ & LR & C+M+T+S & 0.112 & 0.454 & 0.676 \\
+\hline
+Task & Model & Feature Set & Accuracy & F1 & ROC \\
+\hline
+Classification & Logit & C+T+S & 0.770 & 0.770 & 0.823 \\
+\textit{Label threshold: 0.5} & Logit & C+T+S & 0.770 & 0.770 & 0.823 \\
+ & Logit & C+S & 0.770 & 0.773 & 0.822 \\
+ & Logit & C & 0.759 & 0.761 & 0.820 \\
+ & RF & C+S & 0.724 & 0.721 & 0.800 \\
+ & SVM & C+M+T+S & 0.718 & 0.732 & 0.800 \\
+\hline
+Classification & SVM & C+S & 0.737 & 0.743 & 0.824 \\
+\textit{Label threshold: 0.7} & SVM & C+S & 0.737 & 0.743 & 0.824 \\
+ & SVM & C+T+S & 0.732 & 0.739 & 0.824 \\
+ & SVM & C+T & 0.737 & 0.743 & 0.823 \\
+ & Logit & C+T+S & 0.743 & 0.754 & 0.823 \\
+ & RF & C+M+T & 0.728 & 0.730 & 0.805 \\
+\hline
+\end{tabular}
+\end{table}

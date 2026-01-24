@@ -1,0 +1,20 @@
+Train/Test Split Summary
+========================
+Split method: Newly created
+Test size: 0.2
+Random seed: 42
+
+Dataset:
+  Total samples: 2408
+  Training samples: 1926 (80.0%)
+  Test samples: 482 (20.0%)
+
+Training set statistics:
+  Label mean: 0.6915
+  Label std: 0.2022
+  Label range: [0.0020, 1.3410]
+
+Test set statistics:
+  Label mean: 0.6969
+  Label std: 0.1956
+  Label range: [0.1050, 1.3160]

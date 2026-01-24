@@ -1,0 +1,23 @@
+Feature Category,Feature Description
+Sequence Composition,P1–P21 (position-specific nucleotides)
+Sequence Composition,"Mononucleotide frequencies (e.g., A%, C%, G%, U%)"
+Sequence Composition,"Dinucleotide frequencies (e.g., GC%, AU%, etc.)"
+Sequence Composition,"Trinucleotide frequencies (e.g., AAG%, GCU%, etc.)"
+Sequence Composition,GC content
+Sequence Composition,GC skew between 5′ and 3′ ends
+Sequence Composition,Global AU/GC ratio
+Sequence Composition,AU/GC ratio at 5′ end
+Sequence Composition,AU/GC ratio at 3′ end
+Sequence Composition,Shannon entropy
+Sequence Composition,G excluded at position 13
+Regulatory and Structural Motifs,Palindromic sequence motif
+Regulatory and Structural Motifs,"Known enhancer motifs (e.g., UCU, UCCG, AAU, AUU, UUA, AUA)"
+Regulatory and Structural Motifs,"Known inhibitory or toxic motif (e.g., GUGG)"
+Thermodynamic Features,Global folding free energy (ΔG)
+Thermodynamic Features,Melting temperature (Tm)
+Thermodynamic Features,Duplex binding free energy
+Thermodynamic Features,Stacking energy (nearest-neighbor model)
+Structural Complexity,Minimum free energy from RNAfold
+Structural Complexity,Number of base pairs
+Structural Complexity,Number of structural loops
+Structural Complexity,Energy per nucleotide
