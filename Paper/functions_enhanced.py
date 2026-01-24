@@ -276,12 +276,16 @@ class PreProcessor:
 
         if method == 'label':
             le = LabelEncoder()
-            for col in position_cols:
-                if col in df_copy.columns and df_copy[col].dtype == 'object':
+            # Encode all string/object/categorical columns
+            for col in df_copy.columns:
+                # Check if column is non-numeric (handles 'object', 'string', and 'str' dtypes)
+                if df_copy[col].dtype == 'object' or df_copy[col].dtype.name in ['string', 'str']:
                     df_copy[col] = le.fit_transform(df_copy[col])
 
         elif method == 'onehot':
-            df_copy = pd.get_dummies(df_copy, columns=position_cols, drop_first=False)
+            # Only one-hot encode the position columns
+            cols_to_encode = [col for col in position_cols if col in df_copy.columns]
+            df_copy = pd.get_dummies(df_copy, columns=cols_to_encode, drop_first=False)
 
         else:
             raise ValueError("Encoding method must be either 'label' or 'onehot'.")
