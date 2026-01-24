@@ -24,14 +24,3 @@ conda activate sirna_analysis
 nextflow run main.nf
 ```
 
-## Pushing Results
-
-```bash
-# Remove results/ from .gitignore
-sed -i '' '/^results\/$/d' .gitignore
-
-# Add and push
-git add results/ .gitignore
-git commit -m "Add pipeline results"
-git push origin main
-```
