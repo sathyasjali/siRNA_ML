@@ -1,5 +1,5 @@
-process GENERATE_PAPER_FIGURES {
-    publishDir "${params.outdir}/paper_figures", mode: 'copy'
+process GENERATE_PRIMARY_FIGURES {
+    publishDir "${params.outdir}/primary_figures", mode: 'copy'
     
     input:
     path csv

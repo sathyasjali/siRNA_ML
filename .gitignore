@@ -15,15 +15,11 @@ build/
 *.ipynb
 
 # Data files
-*.csv
 *.xlsx
 *.xls
 
 # Output directories
-outputs/
 results/
-figures/
-tables/
 
 # Nextflow
 work/

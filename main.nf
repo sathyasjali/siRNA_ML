@@ -1,22 +1,27 @@
 #!/usr/bin/env nextflow
 nextflow.enable.dsl = 2
 
-params.data = "Paper/data.fasta"
-params.outdir = "outputs"
+params.data = "data/input_data.fasta"
+params.outdir = "results"
+params.test_size = 0.2
+params.random_seed = 42
 
 // Include modules
 include { EXTRACT_FEATURES } from './modules/extract_features'
 include { REGRESSION_ANALYSIS; REGRESSION_FEATURE_IMPORTANCE } from './modules/regression'
 include { CLASSIFICATION_ANALYSIS; CLASSIFICATION_FEATURE_IMPORTANCE } from './modules/classification'
 include { FEATURE_GROUP_ANALYSIS } from './modules/feature_group_analysis'
-include { GENERATE_PAPER_FIGURES } from './modules/paper_figures'
+include { GENERATE_PRIMARY_FIGURES } from './modules/primary_figures'
 include { GENERATE_FIGURE_SN1; GENERATE_FIGURE_SN2; GENERATE_FIGURE_SN3 } from './modules/supplementary_figures'
 include { GENERATE_TABLE_SN1; GENERATE_TABLE_SN2; GENERATE_TABLE_SN3; GENERATE_TABLE_SN4; GENERATE_TABLE_SN5; GENERATE_TABLE_SN6; GENERATE_TABLE_SN7} from './modules/supplementary_tables'
 include { GENERATE_TABLE_1} from './modules/tables'
 
 workflow {
     ch_data = Channel.fromPath(params.data)
-    features_ch = EXTRACT_FEATURES(ch_data)
+    
+    // Extract features and get only the features.csv for downstream processes
+    EXTRACT_FEATURES(ch_data)
+    features_ch = EXTRACT_FEATURES.out.features
     
     // Regression analyses
     REGRESSION_ANALYSIS(features_ch)
@@ -27,7 +32,7 @@ workflow {
     CLASSIFICATION_FEATURE_IMPORTANCE(features_ch)
     
     // Generate paper figures and tables
-    GENERATE_PAPER_FIGURES(features_ch)
+    GENERATE_PRIMARY_FIGURES(features_ch)
     FEATURE_GROUP_ANALYSIS(features_ch)
     
     // Generate supplementary figures
@@ -44,7 +49,7 @@ workflow {
     GENERATE_TABLE_SN6(features_ch)
     GENERATE_TABLE_SN7(features_ch)
 
-// Generate main Table 1 (after all supplementary tables are complete)
+    // Generate main Table 1 (after all supplementary tables are complete)
     all_tables = Channel.empty()
         .concat(GENERATE_TABLE_SN2.out)
         .concat(GENERATE_TABLE_SN3.out)

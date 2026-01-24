@@ -14,6 +14,7 @@ process REGRESSION_ANALYSIS {
     conda activate sirna_analysis
     python3 <<'PYEOF'
 import sys
+import joblib
 sys.path.insert(0, '$projectDir')
 from Paper.functions_enhanced import PreProcessor
 import pandas as pd
@@ -84,6 +85,20 @@ for name, model in models.items():
     results.append({'Model': name, 'R2': r2, 'MAE': mae, 'RMSE': rmse})
     print(f'{name}: R2={r2:.3f}, MAE={mae:.3f}, RMSE={rmse:.3f}')
 
+    # Save trained model
+    joblib.dump(model, f'regression_model_{name}.joblib')
+    print(f'Saved model: regression_model_{name}.joblib')
+
+# Save feature names and preprocessing info
+metadata = {
+    'feature_names': X.columns.tolist(),
+    'train_test_split': {'test_size': 0.2, 'random_state': 42},
+    'data_shape': {'n_samples': len(X), 'n_features': X.shape[1]}
+}
+joblib.dump(metadata, 'regression_metadata.joblib')
+print('Saved metadata: regression_metadata.joblib')
+
+
 pd.DataFrame(results).to_csv('regression_results.csv', index=False)
 
 # Scatter plot for best model
@@ -116,6 +131,7 @@ process REGRESSION_FEATURE_IMPORTANCE {
     conda activate sirna_analysis
     python3 <<'PYEOF'
 import sys
+import joblib 
 sys.path.insert(0, '$projectDir')
 from Paper.functions_enhanced import PreProcessor
 import pandas as pd
@@ -156,6 +172,11 @@ for name, model in models.items():
     
     imp_df.to_csv(f'permutation_importance_{name}.csv', index=False)
     all_importance[name] = perm
+
+    # Save model with importance
+    joblib.dump(model, f'regression_importance_model_{name}.joblib')
+    print(f'Saved importance model: regression_importance_model_{name}.joblib')
+
     
     # Individual box plot
     top_features = imp_df.head(10)['Feature'].tolist()

@@ -67,7 +67,7 @@ def main(csv_path, output_path, project_dir):
     y = (dfle["Label"] > 0.7).astype(int)  # Binarize: 1 if > 0.7, else 0
     X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.20, random_state=42, stratify=y)
     print("Training Logistic Regression model...")
-    lr_result, lr_features = train_and_get_best_features(LogisticRegression(max_iter=1000, random_state=42), X_train, X_test, y_train, y_test, feature_categories)
+    lr_result, lr_features = train_and_get_best_features(LogisticRegression(solver="liblinear", random_state=42), X_train, X_test, y_train, y_test, feature_categories)
     print("Training SVM model...")
     svm_result, svm_features = train_and_get_best_features(SVC(kernel="rbf", probability=True, random_state=42), X_train, X_test, y_train, y_test, feature_categories)
     print("Training Random Forest model...")

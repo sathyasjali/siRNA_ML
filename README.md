@@ -28,9 +28,27 @@ This repository contains the complete analysis pipeline for siRNA efficacy predi
 git clone https://github.com/sathyasjali/siRNA_ML.git
 cd siRNA_ML
 
+conda env create -f environment.yml
+conda activate sirna_analysis
+
 # Run pipeline
 nextflow run pipeline/main.nf
+
+# Resume from last checkpoint
+nextflow run main.nf -resume
 
 # View results
 ls outputs/figures/*.png
 ls outputs/tables/*.csv
+
+# For regression predictions
+python predict_with_saved_model.py \
+  --model results/regression/regression_model_RandomForest.joblib \
+  --data new_siRNA_data.csv \
+  --output my_predictions.csv
+
+# For classification predictions
+python predict_with_saved_model.py \
+  --model results/classification/classification_model_RandomForest.joblib \
+  --data new_siRNA_data.csv \
+  --output class_predictions.csv
