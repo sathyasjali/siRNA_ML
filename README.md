@@ -1,4 +1,14 @@
-# siRNA Efficacy Prediction using Machine Learning
+# Machine Learning Reveals Intrinsic Determinants of siRNA Efficacy
+
+This repository contains the source code for the analysis pipeline described in:
+
+**Machine Learning Reveals Intrinsic Determinants of siRNA Efficacy**  
+Christian Mandelli, Giulia Crippado and Sathya Jali(2025)  
+*bioRxiv*: https://doi.org/10.1101/2025.08.11.667724
+
+*For questions or further information, please contact Christian Mandelli.
+
+---
 
 [![Nextflow](https://img.shields.io/badge/nextflow-≥25.04-brightgreen.svg)](https://www.nextflow.io/)
 [![Python](https://img.shields.io/badge/python-3.11-blue.svg)](https://www.python.org/)
@@ -32,7 +42,7 @@ conda env create -f environment.yml
 conda activate sirna_analysis
 
 # Run pipeline
-nextflow run pipeline/main.nf
+nextflow run main.nf
 
 # Resume from last checkpoint
 nextflow run main.nf -resume

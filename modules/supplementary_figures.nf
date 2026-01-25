@@ -31,27 +31,19 @@ df.drop(columns=['five_prime_seq','three_prime_seq',
 processor = PreProcessor()
 dfle = processor.encoder(df, 'label')
 
-# Get correlation with Label and select top features
-corr_matrix = dfle.corr()
-sorted_features = corr_matrix["Label"].abs().sort_values(ascending=False).index
+# Convert to numeric to avoid correlation errors
+#dfle = dfle.apply(pd.to_numeric, errors='coerce')
 
-# Select top 6 features (excluding Label itself)
-n = 6
-top_features = sorted_features.to_list()[1:n]
+# Use the Plots class exactly as in notebook
+plots = Plots(dfle)
+plots.plot_most_corr(n=6)
 
-# Create pairwise scatter matrix
-fig = plt.figure(figsize=(12, 8))
-scatter_matrix(dfle[top_features], figsize=(12, 8), alpha=0.6, diagonal='hist')
-
-plt.suptitle('Fig. SN.1: Pairwise Scatterplots and Marginal Distributions\\nTop Thermodynamic and Compositional Features', 
-             fontsize=14, y=1.0)
-plt.tight_layout()
+# Save the figure
 plt.savefig('fig_sn1_pairwise_scatter.png', dpi=300, bbox_inches='tight')
 plt.close()
 
-print(f"Generated Fig. SN.1 with features: {', '.join(top_features)}")
-PYEOF
-    """
+print("Generated Fig. SN.1 using Plots.plot_most_corr()")
+"""
 }
 
 process GENERATE_FIGURE_SN2 {

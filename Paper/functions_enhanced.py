@@ -276,12 +276,16 @@ class PreProcessor:
 
         if method == 'label':
             le = LabelEncoder()
-            for col in position_cols:
-                if col in df_copy.columns and df_copy[col].dtype == 'object':
+            # Encode all string/object/categorical columns
+            for col in df_copy.columns:
+                # Check if column is non-numeric (handles 'object', 'string', and 'str' dtypes)
+                if df_copy[col].dtype == 'object' or df_copy[col].dtype.name in ['string', 'str']:
                     df_copy[col] = le.fit_transform(df_copy[col])
 
         elif method == 'onehot':
-            df_copy = pd.get_dummies(df_copy, columns=position_cols, drop_first=False)
+            # Only one-hot encode the position columns
+            cols_to_encode = [col for col in position_cols if col in df_copy.columns]
+            df_copy = pd.get_dummies(df_copy, columns=cols_to_encode, drop_first=False)
 
         else:
             raise ValueError("Encoding method must be either 'label' or 'onehot'.")
@@ -315,12 +319,16 @@ class Plots:
         fig.tight_layout()
         plt.show()
 
-    def plot_most_corr(self,n=6): 
+    def plot_most_corr(self, n=6, show=False): 
 
         corr_matrix = self.df.corr()
         sorted_features = corr_matrix["Label"].abs().sort_values(ascending=False).index
 
-        scatter_matrix(self.df[sorted_features.to_list()[1:n]], figsize=(12, 8))
+        # Use the returned figure to avoid losing the plot when show() is called elsewhere
+        fig = scatter_matrix(self.df[sorted_features.to_list()[1:n]], figsize=(12, 8))
 
         plt.tight_layout()
-        plt.show()
+        if show:
+            plt.show()
+
+        return fig
