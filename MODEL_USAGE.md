@@ -13,7 +13,12 @@ After running the pipeline, trained models are saved in the `results/` directory
 - `results/classification/classification_metadata.joblib` (metadata with feature information)
 
 ### Regression Models
-Check `results/regression/` for available regression models after running the full pipeline.
+- `results/regression/regression_metadata.joblib`
+- `results/regression/regression_model_LinearRegression.joblib`
+- `results/regression/regression_model_RandomForest.joblib`
+- `results/regression/regression_model_Ridge.joblib`
+- `results/regression/regression_model_SVR_linear.joblib`
+- `results/regression/regression_model_SVR_rbf.joblib`
 
 ## Input Data Format
 

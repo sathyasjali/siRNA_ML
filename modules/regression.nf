@@ -7,6 +7,7 @@ process REGRESSION_ANALYSIS {
     output:
     path "*.csv"
     path "*.png"
+    path "*.joblib"
     
     script:
     """
