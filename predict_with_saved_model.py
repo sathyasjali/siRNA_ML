@@ -8,13 +8,15 @@ Usage:
 
 import joblib
 import pandas as pd
+import numpy as np
 import argparse
 import sys
 from pathlib import Path
 
 # Add Paper directory to path for preprocessing functions
 sys.path.insert(0, str(Path(__file__).parent))
-from Paper.functions_enhanced import PreProcessor
+from Paper.functions_enhanced import PreProcessor, FeaturesExtractor
+import tempfile
 
 
 def load_model_and_metadata(model_path):
@@ -43,13 +45,52 @@ def prepare_data(data_path, metadata=None):
     print(f"\n✓ Loading data: {data_path}")
     df = pd.read_csv(data_path)
     print(f"  Original shape: {df.shape}")
+    print(f"  Columns: {list(df.columns)}")
     
-    # Preprocess the data
+    # Check if features are already extracted
+    required_raw_cols = {'sirna_id', 'seq', 'Label'}
+    has_raw_sequences = required_raw_cols.issubset(set(df.columns))
+    
+    if has_raw_sequences and df.shape[1] <= 10:  # Only a few columns, needs feature extraction
+        print(f"  Detected raw sequences - extracting features...")
+        
+        # Create a temporary FASTA file for feature extraction
+        # Extractor expects ID format like "SiXXX{score}" where it reads seq.id[5:]
+        # We'll use a special format: pad to position 5 with 'x' then add score
+        with tempfile.NamedTemporaryFile(mode='w', suffix='.fasta', delete=False) as f:
+            fasta_path = f.name
+            for idx, row in df.iterrows():
+                label = row['Label'] if 'Label' in row else 0.0
+                # Create ID that will parse correctly: use "idx" padded to reach position 5
+                # Format: Si{idx:03d}{label} ensures id[5:] gives us the label
+                temp_id = f"Si{idx:03d}"
+                f.write(f">{temp_id}{label}\n{row['seq']}\n")
+        
+        try:
+            # Extract features
+            extractor = FeaturesExtractor(fasta_path)
+            df_features = extractor.extract()
+            print(f"  Extracted features shape: {df_features.shape}")
+            
+            # Features already include Label from FASTA ID parsing
+            # Add back the original sirna_id
+            df_features.insert(0, 'sirna_id', df['sirna_id'].values)
+            df_processed = df_features
+            
+        finally:
+            # Clean up temp file
+            Path(fasta_path).unlink(missing_ok=True)
+    else:
+        # Features already extracted
+        print(f"  Features already extracted")
+        df_processed = df.copy()
+    
+    # One-hot encode first
     preprocessor = PreProcessor()
-    df_processed = preprocessor.encoder(df, 'onehot')
-    print(f"  Processed shape: {df_processed.shape}")
+    df_processed = preprocessor.encoder(df_processed, 'onehot')
+    print(f"  After encoding: {df_processed.shape}")
     
-    # Separate features from label if it exists
+    # Separate features from label
     has_label = 'Label' in df_processed.columns
     if has_label:
         X = df_processed.drop(['Label'], axis=1)
@@ -60,19 +101,32 @@ def prepare_data(data_path, metadata=None):
         y_true = None
         print(f"  No labels found (prediction only)")
     
-    # Validate features if metadata is available
+    # Validate and align features if metadata is available
     if metadata:
         expected_features = metadata['feature_names']
         missing_features = set(expected_features) - set(X.columns)
         extra_features = set(X.columns) - set(expected_features)
         
         if missing_features:
-            print(f"⚠ Missing features: {missing_features}")
+            print(f"⚠ Missing features ({len(missing_features)}): {sorted(list(missing_features))[:10]}...")
         if extra_features:
-            print(f"⚠ Extra features: {extra_features}")
+            print(f"⚠ Extra features ({len(extra_features)}): {sorted(list(extra_features))[:10]}...")
+        
+        # Add missing columns with zeros
+        for feat in missing_features:
+            X[feat] = 0
+        
+        # Drop extra columns (including problematic dg_* features with inf values)
+        X = X.drop(columns=list(extra_features), errors='ignore')
         
         # Reorder columns to match training data
         X = X[expected_features]
+    
+    # Now clean the data (after aligning features)
+    # Replace inf with nan, then fill nan with 0
+    X = X.replace([np.inf, -np.inf], np.nan)
+    X = X.fillna(0)
+    print(f"  Final feature matrix: {X.shape}")
     
     return X, y_true
 
