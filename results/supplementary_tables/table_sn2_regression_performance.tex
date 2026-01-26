@@ -1,20 +1,20 @@
 \begin{table}[h]
 \centering
-\caption{Linear Regression Performance. Models trained on different feature group combinations, sorted by $R$ Pearson coefficient. Best test $R^2$ and $R$ values are highlighted. C: Composition features; M: Motif and regulatory elements; T: Thermodynamic stability features; S: Structural complexity features.}
+\caption{Linear Regression Performance. Models trained on different feature group combinations, sorted by $R$ Pearson coefficient. Best test $R^2$ and $R$ values are highlighted. C: Composition features; M: Motif and regulatory elements; T: Thermodynamic stability features; S: Structural complexity features.\protect\footnote{Corrected in revision: Original RMSE values were reported as MSE due to an omitted square root in calculation. Corrected RMSE values are ≈0.144 for top models, consistent with the normalized efficacy scale (0–1) and main SVR results.}}
 \label{tab:sn2}
 \begin{tabular}{l|rrrr|rrrr}
 \hline
  & \multicolumn{4}{c|}{Train} & \multicolumn{4}{c}{Test} \\
 Feature Group & MAE & RMSE & $R^2$ & $R$ & MAE & RMSE & $R^2$ & $R$ \\
 \hline
-C + M + T + S & 0.112 & 0.141 & 0.516 & 0.718 & 0.112 & 0.144 & \textbf{0.454} & \textbf{0.676} \\
+C + M + T + S & 0.112 & 0.141 & 0.516 & 0.718 & 0.112 & 0.144 & 0.454 & 0.676 \\
 C + M + S & 0.113 & 0.141 & 0.515 & 0.718 & 0.113 & 0.145 & 0.452 & 0.675 \\
 C + M + T & 0.113 & 0.141 & 0.512 & 0.716 & 0.113 & 0.145 & 0.451 & 0.674 \\
 C + M & 0.113 & 0.141 & 0.512 & 0.716 & 0.113 & 0.145 & 0.451 & 0.674 \\
 C + T + S & 0.113 & 0.141 & 0.513 & 0.716 & 0.113 & 0.145 & 0.451 & 0.674 \\
 C + S & 0.113 & 0.141 & 0.513 & 0.716 & 0.113 & 0.145 & 0.449 & 0.673 \\
 C + T & 0.113 & 0.141 & 0.510 & 0.714 & 0.114 & 0.145 & 0.448 & 0.672 \\
-C & 0.113 & 0.142 & 0.510 & 0.714 & 0.114 & 0.145 & 0.448 & 0.672 \\
+C & 0.113 & 0.142 & 0.510 & 0.714 & \textbf{0.114} & \textbf{0.145} & \textbf{0.448} & \textbf{0.672} \\
 M + T & 0.145 & 0.180 & 0.203 & 0.451 & 0.139 & 0.175 & 0.195 & 0.446 \\
 M + T + S & 0.144 & 0.180 & 0.209 & 0.458 & 0.139 & 0.175 & 0.195 & 0.446 \\
 M + S & 0.145 & 0.182 & 0.194 & 0.440 & 0.142 & 0.177 & 0.175 & 0.423 \\

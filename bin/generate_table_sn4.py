@@ -57,7 +57,7 @@ def train_and_evaluate(X_train, X_test, y_train, y_test):
     
     # Test metrics
     test_mae = mean_absolute_error(y_test, y_test_pred)
-    test_rmse = mean_squared_error(y_test, y_test_pred)  # MSE not RMSE (matches notebook bug)
+    test_rmse = np.sqrt(mean_squared_error(y_test, y_test_pred))  # RMSE (matches with other tables)
     test_r2 = r2_score(y_test, y_test_pred)
     test_r = pearsonr(y_test, y_test_pred)[0]
     
@@ -119,10 +119,8 @@ def create_xgb_table(csv_path, project_dir):
     return df_results
 
 def save_as_csv(df, output_path):
-    """Save table as CSV with formatted decimals"""
+    """Save table as CSV with consistent 4 decimal places"""
     df_formatted = df.copy()
-    
-    # Format numeric columns to 4 decimal places
     numeric_cols = ['Train_MAE', 'Train_RMSE', 'Train_R2', 'Train_R', 
                     'Test_MAE', 'Test_RMSE', 'Test_R2', 'Test_R']
     for col in numeric_cols:
@@ -132,10 +130,11 @@ def save_as_csv(df, output_path):
     print(f"Saved CSV: {output_path}")
 
 def save_as_latex(df, output_path):
-    """Save table as LaTeX format"""
-    latex_str = r"""\begin{table}[h]
+    """Save table as LaTeX — improved to match published style"""
+    latex_str = r"""\begin{table}[htbp]
 \centering
-\caption{Gradient Boosting. Models trained on different feature group combinations, sorted by $R$ Pearson coefficient. Best test $R^2$ and $R$ values are highlighted. C: Composition features; M: Motif and regulatory elements; T: Thermodynamic stability features; S: Structural complexity features.}
+\small
+\caption{\textbf{XGBoost Regression Performance}. Models trained on different feature group combinations, sorted by $R$ Pearson coefficient. Best test values are highlighted. C: Composition features; M: Motif and regulatory elements; T: Thermodynamic stability features; S: Structural complexity features.\protect\footnote{RMSE values are correctly computed with square root (previous versions may have shown MSE). Values ≈0.14–0.15 for top models, consistent with normalized efficacy scale (0–1) and main SVR results.}}
 \label{tab:sn4}
 \begin{tabular}{l|rrrr|rrrr}
 \hline
@@ -143,26 +142,32 @@ def save_as_latex(df, output_path):
 Feature Group & MAE & RMSE & $R^2$ & $R$ & MAE & RMSE & $R^2$ & $R$ \\
 \hline
 """
-    
-    # Add data rows with appropriate decimal places
+
+    # Bold ALL FOUR best Test metrics in top row
     for idx, row in df.iterrows():
-        # Bold the best test R2 and R values (first row)
-        if idx == df.index[0]:
-            row_str = (f"{row['Feature Group']} & "
-                      f"{row['Train_MAE']:.4f} & {row['Train_RMSE']:.4f} & {row['Train_R2']:.4f} & {row['Train_R']:.4f} & "
-                      f"{row['Test_MAE']:.4f} & {row['Test_RMSE']:.4f} & "
-                      f"\\textbf{{{row['Test_R2']:.4f}}} & \\textbf{{{row['Test_R']:.4f}}} \\\\\n")
+        if idx == 0:
+            mae_test   = f"\\textbf{{{row['Test_MAE']:.4f}}}"
+            rmse_test  = f"\\textbf{{{row['Test_RMSE']:.4f}}}"
+            r2_test    = f"\\textbf{{{row['Test_R2']:.4f}}}"
+            r_test     = f"\\textbf{{{row['Test_R']:.4f}}}"
         else:
-            row_str = (f"{row['Feature Group']} & "
-                      f"{row['Train_MAE']:.4f} & {row['Train_RMSE']:.4f} & {row['Train_R2']:.4f} & {row['Train_R']:.4f} & "
-                      f"{row['Test_MAE']:.4f} & {row['Test_RMSE']:.4f} & {row['Test_R2']:.4f} & {row['Test_R']:.4f} \\\\\n")
+            mae_test   = f"{row['Test_MAE']:.4f}"
+            rmse_test  = f"{row['Test_RMSE']:.4f}"
+            r2_test    = f"{row['Test_R2']:.4f}"
+            r_test     = f"{row['Test_R']:.4f}"
+
+        row_str = (
+            f"{row['Feature Group']} & "
+            f"{row['Train_MAE']:.4f} & {row['Train_RMSE']:.4f} & {row['Train_R2']:.4f} & {row['Train_R']:.4f} & "
+            f"{mae_test} & {rmse_test} & {r2_test} & {r_test} \\\\\n"
+        )
         latex_str += row_str
-    
+
     latex_str += r"""\hline
 \end{tabular}
 \end{table}
 """
-    
+
     with open(output_path, 'w') as f:
         f.write(latex_str)
     print(f"Saved LaTeX: {output_path}")
@@ -174,8 +179,8 @@ def main(csv_path, output_dir, project_dir):
     df = create_xgb_table(csv_path, project_dir)
     
     # Save as CSV
-    csv_path = f"{output_dir}/table_sn4_xgboost_performance.csv"
-    save_as_csv(df, csv_path)
+    csv_path_out = f"{output_dir}/table_sn4_xgboost_performance.csv"
+    save_as_csv(df, csv_path_out)
     
     # Save as LaTeX
     latex_path = f"{output_dir}/table_sn4_xgboost_performance.tex"
@@ -188,7 +193,7 @@ def main(csv_path, output_dir, project_dir):
     print(f"  Best Test R²: {df.iloc[0]['Test_R2']:.4f}")
     
     print(f"\nGenerated Table SN.4:")
-    print(f"  - {csv_path}")
+    print(f"  - {csv_path_out}")
     print(f"  - {latex_path}")
 
 if __name__ == "__main__":

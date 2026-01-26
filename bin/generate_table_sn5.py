@@ -41,18 +41,17 @@ def create_lr_table(csv_path, project_dir, threshold):
     features_df = processor.preprocess(df)
     dfle = processor.encoder(features_df, "onehot", primes=False)
     
-    # Binarize Label BEFORE balancing
+        # Binarize Label (keep full dataset)
     dfle["Label"] = (dfle["Label"] > threshold).astype(int)
     
-    # Balance dataset (match notebook)
-    df_balanced = balance_dataframe(dfle, label_column="Label", method='undersample', random_state=42)
-    
     extractor = FeaturesExtractor(f"{project_dir}/Paper/data.fasta")
-    feature_categories = extractor.generate_feature_categories(df_balanced)
+    feature_categories = extractor.generate_feature_categories(dfle)
     
-    X = df_balanced.drop(columns=["Label"])
-    y = df_balanced["Label"]
-    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.20, random_state=42, stratify=y)
+    X = dfle.drop(columns=["Label"])
+    y = dfle["Label"]
+    
+    # ← CHANGED: no stratify=y
+    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.20, random_state=42)
     
     X_train = X_train.reset_index(drop=True)
     y_train = y_train.reset_index(drop=True)
@@ -83,7 +82,9 @@ def create_lr_table(csv_path, project_dir, threshold):
 
             pipeline = Pipeline([
                 ('preproc', preprocessor),
-                ('lr', LogisticRegression(solver='liblinear', random_state=42))
+                ('lr', LogisticRegression(solver='liblinear', 
+                                          class_weight='balanced',
+                                          random_state=42))
             ])
 
             # Cross-validate on FULL X_train (notebook approach)
