@@ -122,23 +122,22 @@ top10 = importances_svr.iloc[:, -10:]
 
 fig, ax = plt.subplots(figsize=(8, 6))
 top10.plot.box(vert=False, whis=10, ax=ax)
-ax.set_xlabel("Permutation Importance (Decrease in R²)")
+ax.set_xlabel("Decrease in R²")
 ax.axvline(x=0, color="k", linestyle="--", lw=1)
 
 combo_short = best_combo_name.replace(' + ', '').replace(' ', '')
 combo_short = combo_short.replace('Composition', 'C').replace('Motifs', 'M')
 combo_short = combo_short.replace('Thermodynamics', 'T').replace('Structure', 'S')
 
-ax.set_title(f"Figure 1: Permutation Importance (SVR, {combo_short})")
+ax.set_title(f"Permutation Importances (top 10 features)")
 
 # Highlight P1 and P19
 import re
 for label in ax.get_yticklabels():
     text = label.get_text()
-    if re.match(r'P1[^0-9]', text) or text.startswith('P19'):
+    if text == 'P1_U' or text == 'P19_A':
         label.set_color('red')
         label.set_fontweight('bold')
-
 plt.tight_layout()
 plt.savefig(f'fig1_permutation_importance_svr_{combo_short.lower()}.png', dpi=300, bbox_inches='tight')
 plt.close()
