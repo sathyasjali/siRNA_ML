@@ -1,14 +1,18 @@
+# siRNA Efficacy Prediction: Machine Learning Pipeline
 
-**Nextflow pipeline for predicting siRNA knockdown efficiency using regression and classification models.
+Nextflow pipeline for predicting siRNA knockdown efficiency using regression and classification models.
 
 **Paper**: Machine Learning Reveals Intrinsic Determinants of siRNA Efficacy. Christian Mandelli, Giulia Crippado  & Sathya Jali(2025)
 *bioRxiv*: https://doi.org/10.1101/2025.08.11.667724
 *For questions or further information, please contact Christian Mandelli.
+
 ---
+
 [![Nextflow](https://img.shields.io/badge/nextflow-≥25.04-brightgreen.svg)](https://www.nextflow.io/)
 [![Python](https://img.shields.io/badge/python-3.11-blue.svg)](https://www.python.org/)
 
 ## Quick Start
+
 ```bash
 # Clone and setup
 git clone https://github.com/sathyasjali/siRNA_ML.git
@@ -22,6 +26,7 @@ nextflow run main.nf
 # Resume from checkpoint
 nextflow run main.nf -resume
 ```
+
 ## Train/Test Splits
 
 Splits are automatically saved in `results/data/`:
@@ -34,6 +39,7 @@ Splits are automatically saved in `results/data/`:
 ```bash
 nextflow run main.nf -profile reproducible
 ```
+
 **Customize split parameters** in `nextflow.config`:
 ```nextflow
 params {
