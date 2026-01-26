@@ -11,6 +11,7 @@ from sklearn.pipeline import Pipeline
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 from itertools import combinations
 import scipy.stats
+import re
 
 def calculate_metrics(y_true, y_pred):
     """Calculate regression metrics"""

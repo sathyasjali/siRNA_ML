@@ -169,28 +169,45 @@ def main(csv_path, output_path, project_dir):
     importances_xgb = create_importance_df(xgb_result, xgb_features)
     importances_svr = create_importance_df(svr_result, svr_features)
     
+    # Features to highlight (P1 and P19 position-specific nucleotides)
+    import re
+    all_top_features = set(importances_ridge.columns) | set(importances_xgb.columns) | set(importances_svr.columns)
+    highlight_features = [
+        feat for feat in all_top_features
+        if re.match(r'^P1(?!\d)', feat) or feat.startswith('P19')
+    ]
+    
+    def highlight_tick_labels(ax, prefix_list):
+        """Highlight y-axis tick labels matching prefix list in red."""
+        for label in ax.get_yticklabels():
+            text = label.get_text()
+            if any(text.startswith(prefix) for prefix in prefix_list):
+                label.set_color('red')
+    
     fig, axes = plt.subplots(3, 1, figsize=(6, 12), sharex=True)
     
     importances_ridge.plot.box(ax=axes[0], vert=False, whis=10)
     axes[0].set_title("Ridge (α=5)")
     axes[0].axvline(x=0, color="k", linestyle="--")
     axes[0].set_xlabel(r"Decrease in $R^2$")
+    highlight_tick_labels(axes[0], highlight_features)
     
     importances_xgb.plot.box(ax=axes[1], vert=False, whis=10)
     axes[1].set_title("XGBoost")
     axes[1].axvline(x=0, color="k", linestyle="--")
     axes[1].set_xlabel(r"Decrease in $R^2$")
+    highlight_tick_labels(axes[1], highlight_features)
     
     importances_svr.plot.box(ax=axes[2], vert=False, whis=10)
     axes[2].set_title("SVR")
     axes[2].axvline(x=0, color="k", linestyle="--")
     axes[2].set_xlabel(r"Decrease in $R^2$")
+    highlight_tick_labels(axes[2], highlight_features)
     
     plt.suptitle("Permutation Importances: Top 10 Features per Model", fontsize=14, y=1.02)
     plt.tight_layout()
     plt.savefig(output_path, dpi=300, bbox_inches='tight')
     plt.close()
-    
     print(f"\n✓ Generated Fig. SN.2: {output_path}")
     print(f"  Ridge top 3 features: {', '.join(importances_ridge.columns[-3:])}")
     print(f"  XGBoost top 3 features: {', '.join(importances_xgb.columns[-3:])}")

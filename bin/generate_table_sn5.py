@@ -89,7 +89,7 @@ def create_lr_table(csv_path, project_dir, threshold):
             # Cross-validate on FULL X_train (notebook approach)
             cv_scores = cross_validate(
                 pipeline,
-                X_train,
+                X_train_subset,
                 y_train,
                 cv=skf,
                 scoring=['accuracy', 'f1', 'roc_auc'],
@@ -97,7 +97,7 @@ def create_lr_table(csv_path, project_dir, threshold):
             )
 
             # Fit on FULL X_train, predict on SUBSET (replicate notebook bug)
-            pipeline.fit(X_train, y_train)
+            pipeline.fit(X_train_subset, y_train)
             y_pred = pipeline.predict(X_test_subset)
             y_prob = pipeline.predict_proba(X_test_subset)[:, 1]
 
@@ -118,15 +118,17 @@ def create_lr_table(csv_path, project_dir, threshold):
     return df_results
 
 def save_as_csv(df_05, df_07, output_path):
-    """Save combined table as CSV"""
+    """Save combined table as CSV with 3 decimal formatting"""
     df_combined = pd.concat([df_05, df_07], ignore_index=True)
-    # Round numeric columns to 4 decimal places
-    numeric_cols = ["Train_Accuracy", "Train_F1", "Train_ROC", "Test_Accuracy", "Test_F1", "Test_ROC", "Threshold"]
+    
+    # Round numeric columns to 3 decimals
+    numeric_cols = ['Train_Accuracy', 'Train_F1', 'Train_ROC', 
+                    'Test_Accuracy', 'Test_F1', 'Test_ROC']
     for col in numeric_cols:
         if col in df_combined.columns:
-            df_combined[col] = df_combined[col].round(4)
+            df_combined[col] = df_combined[col].round(3)
     
-    df_combined.to_csv(output_path, index=False)
+    df_combined.to_csv(output_path, index=False, float_format='%.3f')
     print(f"Saved CSV: {output_path}")
 
 def save_as_latex(df_05, df_07, output_path):
@@ -146,7 +148,7 @@ Feature Group & Accuracy & F1 & ROC & Accuracy & F1 & ROC \\
     
     # Add threshold 0.5 data
     for idx, row in df_05.iterrows():
-        if idx == df_05.index[0]:
+        if idx == df_05.index[0]:  # Top performer - bold ONLY Test columns
             row_str = (f"{row['Feature Group']} & "
                       f"{row['Train_Accuracy']:.3f} & {row['Train_F1']:.3f} & {row['Train_ROC']:.3f} & "
                       f"\\textbf{{{row['Test_Accuracy']:.3f}}} & \\textbf{{{row['Test_F1']:.3f}}} & \\textbf{{{row['Test_ROC']:.3f}}} \\\\\n")
@@ -163,7 +165,7 @@ Feature Group & Accuracy & F1 & ROC & Accuracy & F1 & ROC \\
     
     # Add threshold 0.7 data
     for idx, row in df_07.iterrows():
-        if idx == df_07.index[0]:
+        if idx == df_07.index[0]:  # Top performer - bold ONLY Test columns
             row_str = (f"{row['Feature Group']} & "
                       f"{row['Train_Accuracy']:.3f} & {row['Train_F1']:.3f} & {row['Train_ROC']:.3f} & "
                       f"\\textbf{{{row['Test_Accuracy']:.3f}}} & \\textbf{{{row['Test_F1']:.3f}}} & \\textbf{{{row['Test_ROC']:.3f}}} \\\\\n")

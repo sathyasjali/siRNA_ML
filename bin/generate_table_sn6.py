@@ -87,7 +87,7 @@ def create_svm_table(csv_path, project_dir, threshold):
             # Cross-validate on FULL X_train (notebook approach)
             cv_scores = cross_validate(
                 pipeline,
-                X_train,
+                X_train_subset,
                 y_train,
                 cv=skf,
                 scoring=['accuracy', 'f1', 'roc_auc'],
@@ -95,7 +95,7 @@ def create_svm_table(csv_path, project_dir, threshold):
             )
 
             # Fit on FULL X_train, predict on SUBSET (replicate notebook bug)
-            pipeline.fit(X_train, y_train)
+            pipeline.fit(X_train_subset, y_train)
             y_pred = pipeline.predict(X_test_subset)
             y_prob = pipeline.predict_proba(X_test_subset)[:, 1]
 
@@ -116,9 +116,16 @@ def create_svm_table(csv_path, project_dir, threshold):
     return df_results
 
 def save_as_csv(df_05, df_07, output_path):
-    """Save combined table as CSV"""
+    """Save combined table as CSV with 3 decimal formatting"""
     df_combined = pd.concat([df_05, df_07], ignore_index=True)
-    df_combined.to_csv(output_path, index=False)
+    
+    # Format numeric columns to 3 decimals
+    numeric_cols = ['Train_Accuracy', 'Train_F1', 'Train_ROC', 
+                    'Test_Accuracy', 'Test_F1', 'Test_ROC']
+    for col in numeric_cols:
+        df_combined[col] = df_combined[col].round(3)
+    
+    df_combined.to_csv(output_path, index=False, float_format='%.3f')
     print(f"Saved CSV: {output_path}")
 
 def save_as_latex(df_05, df_07, output_path):
