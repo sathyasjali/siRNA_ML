@@ -196,7 +196,7 @@ all_importance = {}
 for name, model in models.items():
     print(f'Computing permutation importance for {name}...')
     model.fit(X_train, y_train)
-    perm = permutation_importance(model, X_test, y_test, n_repeats=10, random_state=42, scoring='r2', n_jobs=2)
+    perm = permutation_importance(model, X_test, y_test, n_repeats=10, random_state=42, scoring='roc_auc', n_jobs=2)
     
     imp_df = pd.DataFrame({
         'Feature': X.columns,
@@ -219,7 +219,7 @@ for name, model in models.items():
     plt.boxplot([perm.importances[i] for i in top_idx], 
                 vert=False, labels=top_features, whis=10)
     plt.axvline(x=0, color='k', linestyle='--', linewidth=0.8)
-    plt.xlabel(r'Decrease in \$R^2\$')
+    plt.xlabel('Decrease in ROC AUC')
     plt.title(f'Permutation Importance: {name}')
     plt.tight_layout()
     plt.savefig(f'importance_{name}.png', dpi=150)
@@ -242,12 +242,13 @@ for idx, (name, perm) in enumerate(all_importance.items()):
     ax.axvline(x=0, color='k', linestyle='--', linewidth=0.8)
     ax.set_title(name)
     
-    # Highlight P1 and P19 features in red
+    # Highlight P1 and P19 features in red and bold
     for label in ax.get_yticklabels():
         if re.match(r'P1[^0-9]', label.get_text()) or label.get_text().startswith('P19'):
             label.set_color('red')
+            label.set_fontweight('normal')
 
-axes[-1].set_xlabel(r'Decrease in \$R^2\$')
+axes[-1].set_xlabel('Decrease in ROC AUC')
 fig.suptitle('Permutation Importances: Top 10 Features per Model', y=0.995)
 plt.tight_layout()
 plt.savefig('importance_combined.png', dpi=150)

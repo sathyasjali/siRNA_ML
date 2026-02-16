@@ -31,31 +31,33 @@ def create_lr_table(csv_path, project_dir, threshold):
     """Generate results matching notebook exactly"""
     sys.path.insert(0, project_dir)
     from Paper.functions_enhanced import FeaturesExtractor, PreProcessor
-    
+
     print(f"Loading and preprocessing data (threshold={threshold})...")
-    df = pd.read_csv(csv_path)
-    df.drop(columns=["five_prime_seq","three_prime_seq","dg_1_4","dg_5_8","dg_13_14","dg_18_19","pos1_U","pos19_A"], 
-            inplace=True, errors="ignore")
-    
-    processor = PreProcessor()
-    features_df = processor.preprocess(df)
-    dfle = processor.encoder(features_df, "onehot", primes=False)
-    
-        # Binarize Label (keep full dataset)
-    dfle["Label"] = (dfle["Label"] > threshold).astype(int)
-    
+
+    # Match notebook: extract from FASTA with threshold (binarizes labels during extraction)
     extractor = FeaturesExtractor(f"{project_dir}/Paper/data.fasta")
-    feature_categories = extractor.generate_feature_categories(dfle)
-    
-    X = dfle.drop(columns=["Label"])
-    y = dfle["Label"]
-    
-    # ← CHANGED: no stratify=y
-    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.20, random_state=42)
-    
+    features_df = extractor.extract(threshold)
+
+    features_df.drop(columns=["five_prime_seq","three_prime_seq","dg_1_4","dg_5_8","dg_13_14","dg_18_19","pos1_U","pos19_A"],
+            inplace=True, errors="ignore")
+
+    processor = PreProcessor()
+    features_df = processor.preprocess(features_df)
+    dfle = processor.encoder(features_df, "onehot", primes=False)
+
+    # Balance dataset (match notebook: undersample before split)
+    df_balanced = balance_dataframe(dfle, label_column="Label", method='undersample', random_state=42)
+
+    feature_categories = extractor.generate_feature_categories(df_balanced)
+
+    X = df_balanced.drop(columns=["Label"])
+    y = df_balanced["Label"]
+
+    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.20, random_state=42, stratify=y)
+
     X_train = X_train.reset_index(drop=True)
     y_train = y_train.reset_index(drop=True)
-    
+
     skf = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
     
     results = []
@@ -82,8 +84,7 @@ def create_lr_table(csv_path, project_dir, threshold):
 
             pipeline = Pipeline([
                 ('preproc', preprocessor),
-                ('lr', LogisticRegression(solver='liblinear', 
-                                          class_weight='balanced',
+                ('lr', LogisticRegression(solver='liblinear',
                                           random_state=42))
             ])
 

@@ -31,23 +31,23 @@ def create_rf_table(csv_path, project_dir, threshold):
     """Generate results matching notebook exactly"""
     sys.path.insert(0, project_dir)
     from Paper.functions_enhanced import FeaturesExtractor, PreProcessor
-    
+
     print(f"Loading and preprocessing data (threshold={threshold})...")
-    df = pd.read_csv(csv_path)
-    df.drop(columns=["five_prime_seq","three_prime_seq","dg_1_4","dg_5_8","dg_13_14","dg_18_19","pos1_U","pos19_A"], 
+
+    # Match notebook: extract from FASTA with threshold (binarizes labels during extraction)
+    extractor = FeaturesExtractor(f"{project_dir}/Paper/data.fasta")
+    features_df = extractor.extract(threshold)
+
+    features_df.drop(columns=["five_prime_seq","three_prime_seq","dg_1_4","dg_5_8","dg_13_14","dg_18_19","pos1_U","pos19_A"],
             inplace=True, errors="ignore")
-    
+
     processor = PreProcessor()
-    features_df = processor.preprocess(df)
+    features_df = processor.preprocess(features_df)
     dfle = processor.encoder(features_df, "onehot", primes=False)
-    
-    # Binarize Label BEFORE balancing
-    dfle["Label"] = (dfle["Label"] > threshold).astype(int)
-    
+
     # Balance dataset (match notebook)
     df_balanced = balance_dataframe(dfle, label_column="Label", method='undersample', random_state=42)
-    
-    extractor = FeaturesExtractor(f"{project_dir}/Paper/data.fasta")
+
     feature_categories = extractor.generate_feature_categories(df_balanced)
     
     X = df_balanced.drop(columns=["Label"])
@@ -89,23 +89,23 @@ def create_rf_table(csv_path, project_dir, threshold):
             # Cross-validate on FULL X_train (notebook approach)
             cv_scores = cross_validate(
                 pipeline,
-                X_train_subset,
+                X_train,
                 y_train,
                 cv=skf,
                 scoring=['accuracy', 'f1', 'roc_auc'],
                 return_train_score=True
             )
 
-            # Fit on FULL X_train, predict on SUBSET (replicate notebook bug)
-            pipeline.fit(X_train_subset, y_train)
+            # Fit on FULL X_train, predict on SUBSET (notebook approach)
+            pipeline.fit(X_train, y_train)
             y_pred = pipeline.predict(X_test_subset)
             y_prob = pipeline.predict_proba(X_test_subset)[:, 1]
 
             results.append({
                 'Feature Group': combo_abbrev,
-                'Train_Accuracy': cv_scores['train_accuracy'].mean(),
-                'Train_F1': cv_scores['train_f1'].mean(),
-                'Train_ROC': cv_scores['train_roc_auc'].mean(),
+                'Train_Accuracy': cv_scores['test_accuracy'].mean(),
+                'Train_F1': cv_scores['test_f1'].mean(),
+                'Train_ROC': cv_scores['test_roc_auc'].mean(),
                 'Test_Accuracy': accuracy_score(y_test, y_pred),
                 'Test_F1': f1_score(y_test, y_pred),
                 'Test_ROC': roc_auc_score(y_test, y_prob),

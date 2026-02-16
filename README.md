@@ -108,14 +108,13 @@ Predict binary labels at thresholds 0.5 and 0.7:
 - **Logistic Regression**
 - **Support Vector Machines**
 - **Random Forest** (100 trees)
-- **Neural Networks** (MLP)
 
 **Class balancing**: Undersampling to handle imbalance
 
 ### 4. Feature Analysis
 
 Permutation importance (10 repeats) to identify:
-- Most predictive features
+- Most predictive features (decrease in R² for regression, ROC AUC for classification)
 - Robust predictors across models
 - Feature group contributions (C, M, T, S combinations)
 
@@ -126,7 +125,7 @@ Permutation importance (10 repeats) to identify:
 | Task | Model | Features | MAE | R² | R | ROC-AUC |
 |------|-------|----------|-----|----|----|---------|
 | Regression | SVR | C+M+S | 0.106 | 0.516 | **0.719** | - |
-| Classification (0.5) | Logit | C+M+S | - | - | - | **0.886** |
+| Classification (0.5) | Logit | C+M+T | - | - | - | **0.885** |
 | Classification (0.7) | SVM | C+S | - | - | - | **0.844** |
 
 ### Top Predictive Features (Figure 1)

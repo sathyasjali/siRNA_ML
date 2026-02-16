@@ -143,9 +143,9 @@ Feature Group & MAE & RMSE & $R^2$ & $R$ & MAE & RMSE & $R^2$ & $R$ \\
 \hline
 """
 
-    # Bold ALL FOUR best Test metrics in top row
-    for idx, row in df.iterrows():
-        if idx == 0:
+    # Bold ALL FOUR best Test metrics in top row (first after sorting)
+    for i, (idx, row) in enumerate(df.iterrows()):
+        if i == 0:
             mae_test   = f"\\textbf{{{row['Test_MAE']:.4f}}}"
             rmse_test  = f"\\textbf{{{row['Test_RMSE']:.4f}}}"
             r2_test    = f"\\textbf{{{row['Test_R2']:.4f}}}"

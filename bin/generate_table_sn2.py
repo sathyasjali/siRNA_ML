@@ -138,9 +138,6 @@ def save_as_csv(df, output_path):
 
 def save_as_latex(df, output_path):
     """Generate LaTeX table matching the published style (bold best test values, etc.)"""
-    # Find the best row (first after sorting by Test_R)
-    best_idx = 0  # assuming df is already sorted descending by Test_R
-
     latex_str = r"""\begin{table}[h]
 \centering
 \caption{Linear Regression Performance. Models trained on different feature group combinations, sorted by $R$ Pearson coefficient. Best test $R^2$ and $R$ values are highlighted. C: Composition features; M: Motif and regulatory elements; T: Thermodynamic stability features; S: Structural complexity features.\protect\footnote{Corrected in revision: Original RMSE values were reported as MSE due to an omitted square root in calculation. Corrected RMSE values are ≈0.144 for top models, consistent with the normalized efficacy scale (0–1) and main SVR results.}}
@@ -152,9 +149,9 @@ Feature Group & MAE & RMSE & $R^2$ & $R$ & MAE & RMSE & $R^2$ & $R$ \\
 \hline
 """
 
-    for idx, row in df.iterrows():
-        # Bold best test values only on the top row
-        if idx == best_idx:
+    for i, (idx, row) in enumerate(df.iterrows()):
+        # Bold best test values only on the first row (best after sorting)
+        if i == 0:
             mae_test   = f"\\textbf{{{row['Test_MAE']:.3f}}}"
             rmse_test  = f"\\textbf{{{row['Test_RMSE']:.3f}}}"
             r2_test    = f"\\textbf{{{row['Test_R2']:.3f}}}"

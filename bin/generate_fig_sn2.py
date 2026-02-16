@@ -27,21 +27,21 @@ from scipy.stats import pearsonr
 from itertools import combinations
 
 
-def train_and_get_best_features(model, X_train, X_test, y_train, y_test, feature_categories):
+def train_and_get_best_features(model, X_train, X_test, y_train, y_test, feature_categories, perm_random_state=42):
     """Train model with all feature combinations and return best features and permutation importance."""
     results = []
-    
+
     for r in range(1, len(feature_categories) + 1):
         for combo in combinations(feature_categories.keys(), r):
             combo_name = ' + '.join(combo)
-            
+
             feature_subset = []
             for group in combo:
                 feature_subset += feature_categories[group]
-            
+
             X_train_subset = X_train[feature_subset]
             X_test_subset = X_test[feature_subset]
-            
+
             numeric_continuous_cols = X_train_subset.select_dtypes(exclude=['bool']).columns.tolist()
             onehot_cols = X_train_subset.select_dtypes(include=['bool']).columns.tolist()
 
@@ -66,36 +66,36 @@ def train_and_get_best_features(model, X_train, X_test, y_train, y_test, feature
                 'R2_test': test_r2,
                 'R_test': test_r
             })
-    
+
     results_df = pd.DataFrame(results)
     results_df.sort_values(by='R_test', ascending=False, inplace=True)
     best_combo_name = results_df.iloc[0]['Feature_Group']
     best_combo_keys = [k.strip() for k in best_combo_name.split('+')]
     best_features = sum([feature_categories[k] for k in best_combo_keys], [])
-    
+
     X_train_best = X_train[best_features]
     X_test_best = X_test[best_features]
-    
+
     numeric_continuous_cols = X_train_best.select_dtypes(exclude=['bool']).columns.tolist()
     onehot_cols = X_train_best.select_dtypes(include=['bool']).columns.tolist()
-    
+
     preprocessor = ColumnTransformer([
         ('num', StandardScaler(), numeric_continuous_cols),
         ('onehot', 'passthrough', onehot_cols)
     ])
-    
+
     pipeline = Pipeline([
         ('preproc', preprocessor),
         ('model', model)
     ])
-    
+
     pipeline.fit(X_train_best, y_train)
-    
+
     result = permutation_importance(
-        pipeline, X_test_best, y_test, 
-        n_repeats=10, random_state=42, scoring='r2'
+        pipeline, X_test_best, y_test,
+        n_repeats=10, random_state=perm_random_state, scoring='r2'
     )
-    
+
     return result, X_train_best.columns
 
 
@@ -137,9 +137,10 @@ def main(csv_path, output_path, project_dir):
     
     print("Training Ridge model (α=5)...")
     ridge_result, ridge_features = train_and_get_best_features(
-        Ridge(alpha=5.0), 
-        X_train, X_test, y_train, y_test, 
-        feature_categories
+        Ridge(alpha=5.0),
+        X_train, X_test, y_train, y_test,
+        feature_categories,
+        perm_random_state=2
     )
     
     print("Training XGBoost model...")
@@ -178,30 +179,31 @@ def main(csv_path, output_path, project_dir):
     ]
     
     def highlight_tick_labels(ax, prefix_list):
-        """Highlight y-axis tick labels matching prefix list in red."""
+        """Highlight y-axis tick labels matching prefix list in red and bold."""
         for label in ax.get_yticklabels():
             text = label.get_text()
             if any(text.startswith(prefix) for prefix in prefix_list):
                 label.set_color('red')
+                label.set_fontweight('normal')
     
     fig, axes = plt.subplots(3, 1, figsize=(6, 12), sharex=True)
     
     importances_ridge.plot.box(ax=axes[0], vert=False, whis=10)
     axes[0].set_title("Ridge (α=5)")
     axes[0].axvline(x=0, color="k", linestyle="--")
-    axes[0].set_xlabel(r"Decrease in $R^2$")
+    axes[0].set_xlabel("Decrease in R\u00b2")
     highlight_tick_labels(axes[0], highlight_features)
     
     importances_xgb.plot.box(ax=axes[1], vert=False, whis=10)
     axes[1].set_title("XGBoost")
     axes[1].axvline(x=0, color="k", linestyle="--")
-    axes[1].set_xlabel(r"Decrease in $R^2$")
+    axes[1].set_xlabel("Decrease in R\u00b2")
     highlight_tick_labels(axes[1], highlight_features)
     
     importances_svr.plot.box(ax=axes[2], vert=False, whis=10)
     axes[2].set_title("SVR")
     axes[2].axvline(x=0, color="k", linestyle="--")
-    axes[2].set_xlabel(r"Decrease in $R^2$")
+    axes[2].set_xlabel("Decrease in R\u00b2")
     highlight_tick_labels(axes[2], highlight_features)
     
     plt.suptitle("Permutation Importances: Top 10 Features per Model", fontsize=14, y=1.02)

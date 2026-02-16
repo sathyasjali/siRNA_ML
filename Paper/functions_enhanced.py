@@ -1,7 +1,7 @@
 
 from Bio.Seq import Seq
 from Bio import SeqIO
-from Bio.SeqUtils import gc_fraction as GC
+from Bio.SeqUtils import gc_fraction
 from seqfold import dg, Struct
 from Bio.SeqUtils import MeltingTemp as mt
 import pandas as pd
@@ -18,10 +18,13 @@ import math
 from collections import Counter
 from Bio.Seq import Seq
 from Bio import SeqIO
-from Bio.SeqUtils import gc_fraction as GC, MeltingTemp as mt
+from Bio.SeqUtils import gc_fraction, MeltingTemp as mt
 from seqfold import dg
 import RNA
 import pandas as pd
+
+def GC(seq):
+    return gc_fraction(seq) * 100
 
 
 class FeaturesExtractor:
@@ -276,16 +279,12 @@ class PreProcessor:
 
         if method == 'label':
             le = LabelEncoder()
-            # Encode all string/object/categorical columns
-            for col in df_copy.columns:
-                # Check if column is non-numeric (handles 'object', 'string', and 'str' dtypes)
-                if df_copy[col].dtype == 'object' or df_copy[col].dtype.name in ['string', 'str']:
+            for col in position_cols:
+                if col in df_copy.columns and df_copy[col].dtype == 'object':
                     df_copy[col] = le.fit_transform(df_copy[col])
 
         elif method == 'onehot':
-            # Only one-hot encode the position columns
-            cols_to_encode = [col for col in position_cols if col in df_copy.columns]
-            df_copy = pd.get_dummies(df_copy, columns=cols_to_encode, drop_first=False)
+            df_copy = pd.get_dummies(df_copy, columns=position_cols, drop_first=False)
 
         else:
             raise ValueError("Encoding method must be either 'label' or 'onehot'.")
@@ -321,7 +320,7 @@ class Plots:
 
     def plot_most_corr(self, n=6, show=False): 
 
-        corr_matrix = self.df.corr()
+        corr_matrix = self.df.corr(numeric_only=True)
         sorted_features = corr_matrix["Label"].abs().sort_values(ascending=False).index
 
         # Use the returned figure to avoid losing the plot when show() is called elsewhere

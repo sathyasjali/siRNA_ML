@@ -51,7 +51,7 @@ def find_best_and_importance(model, X_tr, X_te, y_tr, y_te, feat_cats, skf):
     prep = ColumnTransformer([('num', StandardScaler(), num_cols), ('onehot', 'passthrough', bool_cols)])
     pipe = Pipeline([('preproc', prep), ('model', model)])
     pipe.fit(X_best, y_tr)
-    result = permutation_importance(pipe, X_te_best, y_te, n_repeats=10, random_state=42, scoring='r2')
+    result = permutation_importance(pipe, X_te_best, y_te, n_repeats=10, random_state=42, scoring='roc_auc')
     idx = result.importances_mean.argsort()
     return pd.DataFrame(result.importances[idx].T, columns=X_best.columns[idx]).iloc[:, -10:]
 
@@ -61,7 +61,7 @@ def main(csv_path, output_path, project_dir):
     print("Loading...")
     
     # Match notebook: extract directly from FASTA
-    extractor = FeaturesExtractor(f"{project_dir}/data/input_data.fasta")
+    extractor = FeaturesExtractor(f"{project_dir}/Paper/data.fasta")
     df = extractor.extract(0.7)  # Label already binary
     
     df.drop(columns=['five_prime_seq','three_prime_seq','dg_1_4','dg_5_8','dg_13_14','dg_18_19','pos1_U','pos19_A'], inplace=True, errors='ignore')
@@ -89,34 +89,42 @@ def main(csv_path, output_path, project_dir):
     print("Training RF...")
     imp_rf = find_best_and_importance(models['Random Forest'], X_tr, X_te, y_tr, y_te, feat_cats, skf)
     # Plot using box plots like the notebook (3 rows, 1 column)
-    fig, axes = plt.subplots(3, 1, figsize=(8, 12), sharex=True)
+    fig, axes = plt.subplots(3, 1, figsize=(6, 12), sharex=True)
     
+    # Collect all top features for highlighting
+    all_top_features = set(imp_lr.columns) | set(imp_svm.columns) | set(imp_rf.columns)
+    highlight_features = [
+        feat for feat in all_top_features
+        if re.match(r'^P1(?!\d)', feat) or feat.startswith('P19')
+    ]
+
+    def highlight_tick_labels(ax, prefix_list):
+        for label in ax.get_yticklabels():
+            text = label.get_text()
+            if any(text.startswith(prefix) for prefix in prefix_list):
+                label.set_color('red')
+                label.set_fontweight('normal')
+
     # Logistic Regression
     imp_lr.plot.box(ax=axes[0], vert=False, whis=10)
     axes[0].set_title("Logistic Regression")
     axes[0].axvline(x=0, color="k", linestyle="--")
-    axes[0].set_xlabel(r"Decrease in $R^2$")
-    for label in axes[0].get_yticklabels():
-        if 'P1_' in label.get_text() or 'P19_' in label.get_text():
-            label.set_color('red')
-    
+    axes[0].set_xlabel(r"Decrease in ROC AUC")
+    highlight_tick_labels(axes[0], highlight_features)
+
     # SVM
     imp_svm.plot.box(ax=axes[1], vert=False, whis=10)
     axes[1].set_title("SVM")
     axes[1].axvline(x=0, color="k", linestyle="--")
-    axes[1].set_xlabel(r"Decrease in $R^2$")
-    for label in axes[1].get_yticklabels():
-        if 'P1_' in label.get_text() or 'P19_' in label.get_text():
-            label.set_color('red')
-    
+    axes[1].set_xlabel(r"Decrease in ROC AUC")
+    highlight_tick_labels(axes[1], highlight_features)
+
     # Random Forest
     imp_rf.plot.box(ax=axes[2], vert=False, whis=10)
     axes[2].set_title("Random Forest")
     axes[2].axvline(x=0, color="k", linestyle="--")
-    axes[2].set_xlabel(r"Decrease in $R^2$")
-    for label in axes[2].get_yticklabels():
-        if 'P1_' in label.get_text() or 'P19_' in label.get_text():
-            label.set_color('red')
+    axes[2].set_xlabel(r"Decrease in ROC AUC")
+    highlight_tick_labels(axes[2], highlight_features)
     
     plt.suptitle("Permutation Importances: Top 10 Features per Model", fontsize=14, y=1.02)
     plt.tight_layout()

@@ -138,46 +138,63 @@ Task & Model & Feature Set & MAE & $R^2$ & $R$ \\
 \hline
 """
     
-    # Add regression section
-    for idx, row in df[df['Task'] == 'Regression'].iterrows():
-        if idx == 0:
-            latex_str += (f"{row['Task']} & {row['Model']} & {row['Feature Set']} & "
+    # Add regression section - label on middle row (index 2 of 5)
+    reg_rows = df[df['Task'] == 'Regression']
+    mid_reg = len(reg_rows) // 2
+    for i, (idx, row) in enumerate(reg_rows.iterrows()):
+        task_col = "Regression" if i == mid_reg else " "
+        fs = row['Feature Set'].replace('+', ' + ')  # Add spaces around +
+        if i == 0:
+            latex_str += (f"{task_col} & {row['Model']} & {fs} & "
                          f"{row['MAE']:.3f} & \\textbf{{{row['R2']:.3f}}} & \\textbf{{{row['R']:.3f}}} \\\\\n")
         else:
-            latex_str += (f" & {row['Model']} & {row['Feature Set']} & "
+            latex_str += (f"{task_col} & {row['Model']} & {fs} & "
                          f"{row['MAE']:.3f} & {row['R2']:.3f} & {row['R']:.3f} \\\\\n")
-    
-    latex_str += r"""\hline
-Task & Model & Feature Set & Accuracy & F1 & ROC \\
-\hline
-"""
-    
-    # Add classification threshold 0.5
+
+    latex_str += "\\hline\n & & & & & \\\\\n"
+    latex_str += "Task & Model & Feature Set & Accuracy & F1 & ROC \\\\\n\\hline\n"
+
+    # Add classification threshold 0.5 - "Classification" on row 2, threshold on row 3
     task_05 = 'Classification\nLabel threshold: 0.5'
-    first_05 = True
-    for idx, row in df[df['Task'] == task_05].iterrows():
-        if first_05:
-            latex_str += (f"Classification & {row['Model']} & {row['Feature Set']} & "
-                         f"{row['Accuracy']:.3f} & {row['F1']:.3f} & {row['ROC']:.3f} \\\\\n")
-            latex_str += r"\textit{Label threshold: 0.5}"
-            latex_str += f" & {row['Model']} & {row['Feature Set']} & {row['Accuracy']:.3f} & {row['F1']:.3f} & {row['ROC']:.3f} \\\\\n"
-            first_05 = False
+    rows_05 = df[df['Task'] == task_05]
+    n_05 = len(rows_05)
+    mid1_05 = (n_05 // 2) - 1  # row for "Classification"
+    mid2_05 = n_05 // 2         # row for threshold label
+    for i, (idx, row) in enumerate(rows_05.iterrows()):
+        if i == mid1_05:
+            task_col = "Classification"
+        elif i == mid2_05:
+            task_col = "\\textit{Label threshold: 0.5}"
         else:
-            latex_str += (f" & {row['Model']} & {row['Feature Set']} & "
+            task_col = " "
+        fs = row['Feature Set'].replace('+', ' + ')
+        if i == 0:
+            latex_str += (f"{task_col} & {row['Model']} & {fs} & "
+                         f"{row['Accuracy']:.3f} & {row['F1']:.3f} & \\textbf{{{row['ROC']:.3f}}} \\\\\n")
+        else:
+            latex_str += (f"{task_col} & {row['Model']} & {fs} & "
                          f"{row['Accuracy']:.3f} & {row['F1']:.3f} & {row['ROC']:.3f} \\\\\n")
-    
+
     # Add classification threshold 0.7
     task_07 = 'Classification\nLabel threshold: 0.7'
-    first_07 = True
-    for idx, row in df[df['Task'] == task_07].iterrows():
-        if first_07:
-            latex_str += r"\hline" + "\n"
-            latex_str += r"Classification & " + f"{row['Model']} & {row['Feature Set']} & {row['Accuracy']:.3f} & {row['F1']:.3f} & {row['ROC']:.3f} \\\\\n"
-            latex_str += r"\textit{Label threshold: 0.7}"
-            latex_str += f" & {row['Model']} & {row['Feature Set']} & {row['Accuracy']:.3f} & {row['F1']:.3f} & {row['ROC']:.3f} \\\\\n"
-            first_07 = False
+    rows_07 = df[df['Task'] == task_07]
+    n_07 = len(rows_07)
+    mid1_07 = (n_07 // 2) - 1
+    mid2_07 = n_07 // 2
+    latex_str += "\\hline\n"
+    for i, (idx, row) in enumerate(rows_07.iterrows()):
+        if i == mid1_07:
+            task_col = "Classification"
+        elif i == mid2_07:
+            task_col = "\\textit{Label threshold: 0.7}"
         else:
-            latex_str += (f" & {row['Model']} & {row['Feature Set']} & "
+            task_col = " "
+        fs = row['Feature Set'].replace('+', ' + ')
+        if i == 0:
+            latex_str += (f"{task_col} & {row['Model']} & {fs} & "
+                         f"{row['Accuracy']:.3f} & {row['F1']:.3f} & \\textbf{{{row['ROC']:.3f}}} \\\\\n")
+        else:
+            latex_str += (f"{task_col} & {row['Model']} & {fs} & "
                          f"{row['Accuracy']:.3f} & {row['F1']:.3f} & {row['ROC']:.3f} \\\\\n")
     
     latex_str += r"""\hline
